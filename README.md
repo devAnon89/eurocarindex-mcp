@@ -15,8 +15,8 @@ publishes, with a link to the matching page in every answer.
 
 | Client | How |
 |---|---|
-| Claude (claude.ai, Desktop) | Settings → Connectors → Add custom connector → URL `https://eurocarindex.com/mcp` |
-| ChatGPT | Settings → Apps & Connectors → Advanced → Developer mode → Create → URL `https://eurocarindex.com/mcp`, no authentication |
+| Claude (claude.ai, Desktop) | Customize → Connectors → Add → Add custom connector → name EuroCarIndex, URL `https://eurocarindex.com/mcp`, No sign-in |
+| ChatGPT (web) | Plugins (chatgpt.com/plugins) → + → Add custom MCP server → URL `https://eurocarindex.com/mcp`, No authentication → Create as a plugin |
 | Claude Code | `claude mcp add --transport http eurocarindex https://eurocarindex.com/mcp` |
 | Cursor, VS Code, Windsurf, Cline | Add the JSON below to the client's MCP config |
 
