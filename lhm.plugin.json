@@ -1,0 +1,4800 @@
+{
+  "author": "EuroCarIndex",
+  "cloudEndpoint": "https://eurocarindex.com/mcp",
+  "description": "Remote MCP server: used-car asking prices, price history, depreciation and import costs across eight European markets.",
+  "homepage": "https://eurocarindex.com",
+  "icon": "https://eurocarindex.com/icon-512.png",
+  "identifier": "devanon89-eurocarindex-mcp",
+  "name": "EuroCarIndex",
+  "prompts": [],
+  "resources": [
+    {
+      "name": "methodology",
+      "title": "Methodology",
+      "uri": "eci://methodology",
+      "description": "How EuroCarIndex collects, cleans and publishes dealer asking prices",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "publishing-rules",
+      "title": "Publishing rules",
+      "uri": "eci://publishing-rules",
+      "description": "Disclosure thresholds and what a published figure means",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "data-dictionary",
+      "title": "Data dictionary",
+      "uri": "eci://data-dictionary",
+      "description": "Every statistics field and its meaning",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "coverage",
+      "title": "Coverage and data date",
+      "uri": "eci://coverage",
+      "description": "Markets, counts, thresholds and coverage by country (JSON)",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "about",
+      "title": "About and citing",
+      "uri": "eci://about",
+      "description": "What EuroCarIndex is, its licence and how to cite it",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "tags": [
+    "mcp",
+    "mcp-server",
+    "remote-mcp",
+    "used-cars",
+    "car-prices",
+    "europe",
+    "automotive",
+    "import-tax"
+  ],
+  "tools": [
+    {
+      "name": "get_used_car_prices",
+      "title": "Used-car asking prices for a model",
+      "description": "Dealer asking-price statistics (median, P25-P75, P10-P90, adverts, dealers, median age and mileage, price-cut share) for one used model in each of the eight markets (AT, BE, DE, ES, FR, IT, NL, PT) and all eight pooled. Optional filters: registration year or year range, fuel, mileage, power. When a filter has too few cars the answer is widened and says how. Statistics only, never individual listings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "country": {
+            "description": "One market (or EU); omit for all",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ]
+          },
+          "year": {
+            "description": "Registration year (sets year_from = year_to)",
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "year_from": {
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "year_to": {
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "fuel": {
+            "description": "petrol, diesel, hev (petrol hybrid), hev_diesel, phev (plug-in), phev_diesel, bev (electric), lpg, cng, hydrogen, ethanol, other",
+            "type": "string",
+            "enum": [
+              "petrol",
+              "diesel",
+              "hev",
+              "hev_diesel",
+              "phev",
+              "phev_diesel",
+              "bev",
+              "lpg",
+              "cng",
+              "hydrogen",
+              "ethanol",
+              "other"
+            ]
+          },
+          "mileage_km": {
+            "description": "Odometer km; matched to the band 0-25k, 25-50k, 50-100k, 100-150k or 150k+",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "power_kw": {
+            "description": "Engine power in kW (matched to a power band)",
+            "type": "number",
+            "minimum": 10,
+            "maximum": 1500
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "asked": {
+            "type": "object",
+            "properties": {
+              "years": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "to": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fuel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "km_band": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "power_band": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "years",
+              "fuel",
+              "km_band",
+              "power_band"
+            ],
+            "additionalProperties": false
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "cars": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "adverts in the figure"
+                    },
+                    "dealers": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "p10": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "p25": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median": {
+                      "type": "number",
+                      "description": "median dealer asking price, EUR, VAT included where it applies"
+                    },
+                    "p75": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "p90": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_km": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_age_years": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "price_cut_share": {
+                      "description": "share of these cars whose asking price was cut in the last 30 days",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "vat_deductible_share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_net_of_deductible_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "firm": {
+                      "type": "boolean",
+                      "description": "at least 30 cars from 5 dealers with a published P25-P75 (the floor for charts and rankings); otherwise a low sample"
+                    }
+                  },
+                  "required": [
+                    "cars",
+                    "dealers",
+                    "p10",
+                    "p25",
+                    "median",
+                    "p75",
+                    "p90",
+                    "median_km",
+                    "median_age_years",
+                    "price_cut_share",
+                    "vat_deductible_share",
+                    "median_net_of_deductible_vat",
+                    "firm"
+                  ],
+                  "additionalProperties": false
+                },
+                "matched": {
+                  "type": "object",
+                  "properties": {
+                    "years": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "to": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "registration years used (null = all years)"
+                    },
+                    "fuel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "km_band": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "power_band": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "years",
+                    "fuel",
+                    "km_band",
+                    "power_band"
+                  ],
+                  "additionalProperties": false
+                },
+                "widened": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "criteria that had too few cars and were dropped or widened"
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "estimate_from_several_years": {
+                  "type": "boolean",
+                  "description": "figure pooled from several single-year figures (an estimate)"
+                },
+                "dealers_lower_bound": {
+                  "type": "boolean",
+                  "description": "pooled figure: `dealers` is the largest single-year count, so at least that many dealers"
+                },
+                "years_used": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "country",
+                "stats",
+                "matched",
+                "widened",
+                "warnings",
+                "estimate_from_several_years",
+                "dealers_lower_bound",
+                "years_used",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "not_published": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "markets without a publishable figure for this query"
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "asked",
+          "results",
+          "not_published",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Used-car asking prices for a model",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_countries",
+      "title": "Compare countries and find the cheapest",
+      "description": "Where one used model is cheapest: each market's whole-market median, the like-for-like price index (EU = 100, matched on registration year, mileage band, fuel, power and version), optionally for one fuel or registration year, and the country that is cheaper than every other one on their shared basket when one is.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "fuel": {
+            "description": "Like-for-like index for this fuel only (not together with year)",
+            "type": "string",
+            "enum": [
+              "petrol",
+              "diesel",
+              "hev",
+              "hev_diesel",
+              "phev",
+              "phev_diesel",
+              "bev",
+              "lpg",
+              "cng",
+              "hydrogen",
+              "ethanol",
+              "other"
+            ]
+          },
+          "year": {
+            "description": "Like-for-like index for this registration year only (not together with fuel)",
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "whole_market": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "dealers": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "firm": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "country",
+                "median",
+                "cars",
+                "dealers",
+                "firm",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "description": "medians of all cars on sale: they mix years, mileages and versions"
+          },
+          "like_for_like": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "number",
+                  "description": "EU = 100; lower = cheaper"
+                },
+                "strata": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "qualifies_for_ranking": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "country",
+                "index",
+                "strata",
+                "cars",
+                "qualifies_for_ranking"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "like_for_like_basis": {
+            "type": "string"
+          },
+          "cheapest": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string"
+                  },
+                  "dearest": {
+                    "type": "string"
+                  },
+                  "dearest_premium": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "countries_compared": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "country",
+                  "dearest",
+                  "dearest_premium",
+                  "countries_compared"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "over all the model's cars (the site's rule), also when the index is filtered by fuel or year"
+          },
+          "import_cost_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "whole_market",
+          "like_for_like",
+          "like_for_like_basis",
+          "cheapest",
+          "import_cost_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Compare countries and find the cheapest",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_price_breakdown",
+      "title": "Asking prices by year, fuel or mileage",
+      "description": "Published asking-price figures of one model in one market split by registration year, by year and fuel, or by year and mileage band, plus the price step per 10,000 km where the page shows it. Each row says whether it is a firm sample.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "country": {
+            "default": "EU",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ],
+            "description": "One of the eight markets, or \"EU\" for all eight pooled"
+          },
+          "by": {
+            "default": "year",
+            "description": "year: per registration year; fuel: per year and fuel; mileage: per year and mileage band",
+            "type": "string",
+            "enum": [
+              "year",
+              "fuel",
+              "mileage"
+            ]
+          },
+          "year": {
+            "description": "Only this registration year (fuel and mileage splits)",
+            "type": "integer",
+            "minimum": 1950,
+            "maximum": 2100
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "fuel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "km_band": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "cars": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "adverts in the figure"
+                    },
+                    "dealers": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "p10": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "p25": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median": {
+                      "type": "number",
+                      "description": "median dealer asking price, EUR, VAT included where it applies"
+                    },
+                    "p75": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "p90": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_km": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_age_years": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "price_cut_share": {
+                      "description": "share of these cars whose asking price was cut in the last 30 days",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "vat_deductible_share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "median_net_of_deductible_vat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "firm": {
+                      "type": "boolean",
+                      "description": "at least 30 cars from 5 dealers with a published P25-P75 (the floor for charts and rankings); otherwise a low sample"
+                    }
+                  },
+                  "required": [
+                    "cars",
+                    "dealers",
+                    "p10",
+                    "p25",
+                    "median",
+                    "p75",
+                    "p90",
+                    "median_km",
+                    "median_age_years",
+                    "price_cut_share",
+                    "vat_deductible_share",
+                    "median_net_of_deductible_vat",
+                    "firm"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "year",
+                "fuel",
+                "km_band",
+                "stats"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mileage_step": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "change_per_10000_km": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "change_per_10000_km_eur": {
+                    "type": "number"
+                  },
+                  "bands": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "from_km": {
+                    "type": "number"
+                  },
+                  "to_km": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "year",
+                  "change_per_10000_km",
+                  "change_per_10000_km_eur",
+                  "bands",
+                  "from_km",
+                  "to_km"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "price change per 10,000 km within the most listed registration year (an association between different cars)"
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "country",
+          "by",
+          "rows",
+          "mileage_step",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Asking prices by year, fuel or mileage",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_price_history",
+      "title": "Weekly asking-price history",
+      "description": "Weekly median asking price (with P25-P75 and adverts) of one model per market as the site charts it, and the same-car index (the asking price of the same cars still for sale, chained week to week). Published only where a market has at least 8 weekly points.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "country": {
+            "description": "One market or EU; omit for all",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ]
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "weeks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "week": {
+                        "type": "string"
+                      },
+                      "median": {
+                        "type": "number"
+                      },
+                      "p25": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "p75": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "provisional": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "week",
+                      "median",
+                      "p25",
+                      "p75",
+                      "cars",
+                      "provisional"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "same_car_index": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "week": {
+                        "type": "string"
+                      },
+                      "index": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cars": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "week",
+                      "index",
+                      "cars"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "weeks",
+                "same_car_index"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "series",
+          "note",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Weekly asking-price history",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_long_term_price_history",
+      "title": "Long-run price history by generation",
+      "description": "Year-by-year asking-price readings of one model per generation, body and market, as the model page's long-run chart shows them: EuroCarIndex's own dealer asking prices and, for earlier years, archived classified-ad data. Real readings only (the chart's estimated stretches are not included).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "country": {
+            "description": "One market or EU; omit for all",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ]
+          },
+          "generation": {
+            "description": "Generation label, e.g. \"Mk7\", \"E90\"",
+            "type": "string",
+            "maxLength": 40
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "generation": {
+                  "type": "string"
+                },
+                "production_years": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "price": {
+                        "type": "number"
+                      },
+                      "low": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "high": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "basis": {
+                        "type": "string"
+                      },
+                      "partial_year": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "price",
+                      "low",
+                      "high",
+                      "basis",
+                      "partial_year"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "generation",
+                "production_years",
+                "version",
+                "body",
+                "country",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "lines",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Long-run price history by generation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_depreciation",
+      "title": "Depreciation and price outlook",
+      "description": "How one model's asking price falls with age, read from older registration years of the same model: the value after 6, 12, 24 and 36 months per registration year, the yearly change at the typical age (80% ranges), and the ranking figure from age 3 to 4. A description of today's prices, not a forecast for one car.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Model, by name or slug, e.g. \"Golf\", \"3 Series\", \"model-3\""
+          },
+          "country": {
+            "description": "One market or EU; omit for all",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ]
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make",
+          "model"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "dealers": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "age_range_years": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "typical_age_years": {
+                  "type": "number"
+                },
+                "one_year_at_typical_age": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mid": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "number"
+                        },
+                        "high": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "mid",
+                        "low",
+                        "high"
+                      ],
+                      "additionalProperties": false,
+                      "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "one_year_from_age_3": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mid": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "number"
+                        },
+                        "high": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "mid",
+                        "low",
+                        "high"
+                      ],
+                      "additionalProperties": false,
+                      "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "by_registration_year": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "age_years": {
+                        "type": "number"
+                      },
+                      "median_today": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "after_6_months": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "mid": {
+                                "type": "number"
+                              },
+                              "low": {
+                                "type": "number"
+                              },
+                              "high": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "mid",
+                              "low",
+                              "high"
+                            ],
+                            "additionalProperties": false,
+                            "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "after_12_months": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "mid": {
+                                "type": "number"
+                              },
+                              "low": {
+                                "type": "number"
+                              },
+                              "high": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "mid",
+                              "low",
+                              "high"
+                            ],
+                            "additionalProperties": false,
+                            "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "after_24_months": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "mid": {
+                                "type": "number"
+                              },
+                              "low": {
+                                "type": "number"
+                              },
+                              "high": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "mid",
+                              "low",
+                              "high"
+                            ],
+                            "additionalProperties": false,
+                            "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "after_36_months": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "mid": {
+                                "type": "number"
+                              },
+                              "low": {
+                                "type": "number"
+                              },
+                              "high": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "mid",
+                              "low",
+                              "high"
+                            ],
+                            "additionalProperties": false,
+                            "description": "value as a share of today's (1 = unchanged), with its 80% range"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "age_years",
+                      "median_today",
+                      "after_6_months",
+                      "after_12_months",
+                      "after_24_months",
+                      "after_36_months"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "cars",
+                "dealers",
+                "age_range_years",
+                "typical_age_years",
+                "one_year_at_typical_age",
+                "one_year_from_age_3",
+                "by_registration_year"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "name",
+          "markets",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Depreciation and price outlook",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_generation_prices",
+      "title": "Prices by model generation (incl. classics)",
+      "description": "Dealer asking prices of specific model generations (e.g. BMW M3 E46, Porsche 911 997, VW Golf Mk7), with splits by registration year, mileage band and country. Filter by make, model or a free-text query.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "query": {
+            "description": "e.g. \"E46\", \"997 carrera\", \"golf gti mk5\"",
+            "type": "string",
+            "maxLength": 80
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "generations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "generation": {
+                  "type": "string"
+                },
+                "registration_years": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "production_years": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "about": {
+                  "type": "string"
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "countries": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "dealers": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "p25": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p75": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "by_year": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "p25": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "median": {
+                        "type": "number"
+                      },
+                      "p75": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "cars",
+                      "p25",
+                      "median",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "by_mileage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "band": {
+                        "type": "string"
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "p25": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "median": {
+                        "type": "number"
+                      },
+                      "p75": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "band",
+                      "cars",
+                      "p25",
+                      "median",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "by_country": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "country": {
+                        "type": "string"
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "p25": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "median": {
+                        "type": "number"
+                      },
+                      "p75": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "country",
+                      "cars",
+                      "p25",
+                      "median",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "make",
+                "model",
+                "generation",
+                "registration_years",
+                "production_years",
+                "about",
+                "cars",
+                "countries",
+                "dealers",
+                "p25",
+                "median",
+                "p75",
+                "by_year",
+                "by_mileage",
+                "by_country",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "generations",
+          "total",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Prices by model generation (incl. classics)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_makes",
+      "title": "List car makes",
+      "description": "Every car make EuroCarIndex publishes used-car prices for, with the number of models and adverts and the markets covered. Optional filter by name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Filter by name (fuzzy)",
+            "type": "string",
+            "maxLength": 60
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "makes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "make": {
+                  "type": "string",
+                  "description": "slug"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "adverts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "make",
+                "name",
+                "models",
+                "adverts",
+                "countries",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "makes",
+          "total",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List car makes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_models",
+      "title": "List models of a make",
+      "description": "The models of one make with adverts, markets, body type, the median asking price over all eight markets and whether a like-for-like country comparison exists. Use it to find the exact model name before asking for prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Make, by name or slug, e.g. \"Volkswagen\", \"vw\", \"mercedes-benz\""
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "make"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "description": "slug"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "adverts": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "like_for_like_comparison": {
+                  "type": "boolean"
+                },
+                "median_all_markets": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "model",
+                "name",
+                "adverts",
+                "countries",
+                "body",
+                "like_for_like_comparison",
+                "median_all_markets",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "make",
+          "name",
+          "models",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List models of a make",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_country_market",
+      "title": "Used-car market of a country",
+      "description": "One country's used-car market: median asking price and spread of all cars on sale, the price distribution, splits by fuel, body, gearbox and mileage, the most listed models, the weekly change of asking prices of cars still for sale, the price-cut share and the fuel mix.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "ISO code of one of the eight markets: AT, BE, DE, ES, FR, IT, NL, PT"
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "cars": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "dealers": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "p10": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p25": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "median": {
+                    "type": "number"
+                  },
+                  "p75": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "p90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "median_km": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "median_age_years": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "vat_deductible_share": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "cars",
+                  "dealers",
+                  "p10",
+                  "p25",
+                  "median",
+                  "p75",
+                  "p90",
+                  "median_km",
+                  "median_age_years",
+                  "vat_deductible_share"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_histogram": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "counts": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "overflow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "edges",
+                  "counts",
+                  "overflow"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakdowns": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "share": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "median": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "cars",
+                      "share",
+                      "median"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "dealers": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "median": {
+                  "type": "number"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "make",
+                "model",
+                "cars",
+                "dealers",
+                "median",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "for_sale_change": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "horizon_weeks": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "mean_change": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "low": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "high": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cut_share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "horizon_weeks",
+                "mean_change",
+                "low",
+                "high",
+                "cut_share",
+                "cars"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "price_cut_share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fuel_mix": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fuel": {
+                  "type": "string"
+                },
+                "share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "median": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "fuel",
+                "share",
+                "cars",
+                "median"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cheapest_like_for_like_for_models": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "models for which this country is the like-for-like cheapest"
+          },
+          "calculator_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "country",
+          "name",
+          "summary",
+          "price_histogram",
+          "breakdowns",
+          "top_models",
+          "for_sale_change",
+          "price_cut_share",
+          "fuel_mix",
+          "cheapest_like_for_like_for_models",
+          "calculator_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Used-car market of a country",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_cars_by_budget",
+      "title": "Find used cars by budget",
+      "description": "Models whose median asking price in a country is within a budget, optionally of one body type, cheapest first (firm samples only); with electric = true, each electric model's newest registration year whose median fits the budget (at least 10 cars), newest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "ISO code of one of the eight markets: AT, BE, DE, ES, FR, IT, NL, PT"
+          },
+          "max_price_eur": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 1000000
+          },
+          "min_price_eur": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "body": {
+            "type": "string",
+            "enum": [
+              "city",
+              "hatch",
+              "sedan",
+              "estate",
+              "suv",
+              "mpv",
+              "coupe",
+              "convertible"
+            ]
+          },
+          "electric": {
+            "description": "Electric cars only (newest registration year that fits the budget)",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "country",
+          "max_price_eur"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "max_price_eur": {
+            "type": "number"
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "electric": {
+            "type": "boolean"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "year": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "electric: the newest registration year within budget"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "p25": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p75": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "make",
+                "model",
+                "name",
+                "body",
+                "year",
+                "median",
+                "p25",
+                "p75",
+                "cars",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "country",
+          "max_price_eur",
+          "body",
+          "electric",
+          "models",
+          "total",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find used cars by budget",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_market_rankings",
+      "title": "Market rankings",
+      "description": "The site's ranking tables: cheaper_abroad (models listed lower than in Portugal like for like, largest gap first), depreciation_slowest / depreciation_fastest (yearly value change from age 3 to 4), price_cuts (highest share of cars with a price cut, per market), cheapest_country (most listed models with a clear like-for-like cheapest country).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ranking": {
+            "type": "string",
+            "enum": [
+              "cheaper_abroad",
+              "depreciation_slowest",
+              "depreciation_fastest",
+              "price_cuts",
+              "cheapest_country"
+            ]
+          },
+          "country": {
+            "description": "price_cuts: market (default EU); cheapest_country / cheaper_abroad: keep rows where this country is the cheapest",
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT",
+              "EU"
+            ]
+          },
+          "limit": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "ranking"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ranking": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "value_label": {
+                  "type": "string"
+                },
+                "cars": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "rank",
+                "make",
+                "model",
+                "name",
+                "country",
+                "value",
+                "value_label",
+                "cars",
+                "median",
+                "detail",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "ranking",
+          "rows",
+          "total",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Market rankings",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_market_insights",
+      "title": "Market insights across Europe",
+      "description": "The weekly market figures behind the news pages: price-cut share by country, the same-car asking-price index across models, how many models each country is cheapest for, value retention by fuel (last year's cars vs four years older), the fuel mix and the one- and two-week change of asking prices of cars still for sale.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "price_cut_share_by_country": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "country",
+                "share",
+                "cars"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "same_car_index": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "models": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "share_falling": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "median_change": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "weeks": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "models",
+                  "share_falling",
+                  "median_change",
+                  "weeks",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cheapest_country_counts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "country",
+                "models"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "value_retention_by_fuel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "fuels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fuel": {
+                        "type": "string"
+                      },
+                      "older_to_newer_ratio": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "models": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "fuel",
+                      "older_to_newer_ratio",
+                      "models"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "fuels"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fuel_mix": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "fuels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fuel": {
+                        "type": "string"
+                      },
+                      "share": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "median": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "fuel",
+                      "share",
+                      "cars",
+                      "median"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "fuels"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "for_sale_change": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "horizons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "horizon_weeks": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "mean_change": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "low": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "high": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cut_share": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "cars": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "horizon_weeks",
+                      "mean_change",
+                      "low",
+                      "high",
+                      "cut_share",
+                      "cars"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "country",
+                "horizons"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "price_cut_share_by_country",
+          "same_car_index",
+          "cheapest_country_counts",
+          "value_retention_by_fuel",
+          "fuel_mix",
+          "for_sale_change",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Market insights across Europe",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_import_cost",
+      "title": "Estimate the cost of importing a used car",
+      "description": "Indicative landed cost of registering, in one of the eight countries, a car bought in another EU country: price, VAT treatment, registration tax with its legal basis, transport and fees, as the site's calculator computes them. If the destination needs more vehicle details (CO2, engine size, power, mass) the answer lists them instead of guessing. Not tax advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "Country where the car will be registered"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "BG",
+              "CY",
+              "CZ",
+              "DE",
+              "DK",
+              "EE",
+              "ES",
+              "FI",
+              "FR",
+              "GR",
+              "HR",
+              "HU",
+              "IE",
+              "IT",
+              "LT",
+              "LU",
+              "LV",
+              "MT",
+              "NL",
+              "PL",
+              "PT",
+              "RO",
+              "SE",
+              "SI",
+              "SK"
+            ],
+            "description": "EU country where the car is bought"
+          },
+          "price_eur": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000000,
+            "description": "Advertised price, EUR, as listed (gross)"
+          },
+          "seller_vat": {
+            "default": "unknown",
+            "description": "deductible: dealer price includes reclaimable VAT; margin: margin scheme; private_seller; unknown: both computed as a range",
+            "type": "string",
+            "enum": [
+              "deductible",
+              "margin",
+              "private_seller",
+              "unknown"
+            ]
+          },
+          "first_registration": {
+            "description": "YYYY-MM or YYYY-MM-DD; omit for a never-registered car",
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])(-\\d{2})?$"
+          },
+          "mileage_km": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000000
+          },
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "petrol",
+              "diesel",
+              "hev_petrol",
+              "hev_diesel",
+              "phev_petrol",
+              "phev_diesel",
+              "bev",
+              "cng",
+              "lpg"
+            ]
+          },
+          "co2_g_km": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "co2_cycle": {
+            "type": "string",
+            "enum": [
+              "WLTP",
+              "NEDC"
+            ]
+          },
+          "engine_cc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "power_kw": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1500
+          },
+          "mass_kg": {
+            "description": "Mass in running order (France)",
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 10000
+          },
+          "max_mass_kg": {
+            "description": "Maximum authorised mass (Belgium Wallonia, German EV tax)",
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 10000
+          },
+          "buyer": {
+            "default": "private",
+            "type": "string",
+            "enum": [
+              "private",
+              "business"
+            ]
+          },
+          "registration_date": {
+            "description": "Planned registration date (default today + 30 days)",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "region": {
+            "description": "ES autonomous community, FR region, IT province (sigla) or BE region (VLG, WAL, BRU)",
+            "type": "string",
+            "maxLength": 10
+          },
+          "transport_cost_eur": {
+            "description": "Your own transport quote (replaces the estimate)",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "destination",
+          "source",
+          "price_eur",
+          "fuel"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "computed": {
+            "type": "boolean"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "vehicle details the destination needs before it can compute"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "source_country": {
+            "type": "string",
+            "description": "country where the car is bought"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "typical": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "low",
+                  "typical",
+                  "high"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EUR; low-typical-high covers the uncertain inputs"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "object",
+                  "properties": {
+                    "low": {
+                      "type": "number"
+                    },
+                    "typical": {
+                      "type": "number"
+                    },
+                    "high": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "low",
+                    "typical",
+                    "high"
+                  ],
+                  "additionalProperties": false
+                },
+                "in_total": {
+                  "type": "boolean"
+                },
+                "legal_basis": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "label",
+                "amount",
+                "in_total",
+                "legal_basis",
+                "notes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "vat": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "new_means_of_transport": {
+                    "type": "boolean"
+                  },
+                  "uncertain": {
+                    "type": "boolean"
+                  },
+                  "regimes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "new_means_of_transport",
+                  "uncertain",
+                  "regimes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "annual_taxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "per_year": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "working": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "per_year",
+                "working"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estimate": {
+            "type": "boolean"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "registration_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calculator_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "computed",
+          "needs",
+          "destination",
+          "source_country",
+          "total",
+          "lines",
+          "vat",
+          "annual_taxes",
+          "warnings",
+          "estimate",
+          "disclaimer",
+          "registration_date",
+          "calculator_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Estimate the cost of importing a used car",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_registration_tax_rules",
+      "title": "Registration-tax rules of a country",
+      "description": "How a destination taxes an imported used car, as the site publishes it: the registration tax and its legal basis, a plain explanation, the VAT rate on a new means of transport, the vehicle details the calculation needs, official simulators and sources, and links to the calculator and import guide.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "ISO code of one of the eight markets: AT, BE, DE, ES, FR, IT, NL, PT"
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "registration_tax": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "legal_basis": {
+                "type": "string"
+              },
+              "short_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "legal_basis",
+              "short_name"
+            ],
+            "additionalProperties": false
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "vat_rate_new_means_of_transport": {
+            "type": "number"
+          },
+          "required_inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required_inputs_electric": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "official_simulators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "authority": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "authority"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "legal_basis": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "legal_basis",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rules_as_of": {
+            "type": "string"
+          },
+          "calculator_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_calculator_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "import_guide_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buying_guide_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "country",
+          "name",
+          "registration_tax",
+          "explanation",
+          "vat_rate_new_means_of_transport",
+          "required_inputs",
+          "required_inputs_electric",
+          "official_simulators",
+          "sources",
+          "rules_as_of",
+          "calculator_url",
+          "tax_calculator_url",
+          "import_guide_url",
+          "buying_guide_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Registration-tax rules of a country",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_import_route",
+      "title": "Import route between two countries",
+      "description": "For buying in one country and registering in another: the models compared like for like between the two markets, how much lower or higher each is listed in the origin country, the median gap, and links to the route page and the destination's calculator. Use estimate_import_cost for the taxes on one car.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "Country where the car is bought"
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "AT",
+              "BE",
+              "DE",
+              "ES",
+              "FR",
+              "IT",
+              "NL",
+              "PT"
+            ],
+            "description": "ISO code of one of the eight markets: AT, BE, DE, ES, FR, IT, NL, PT"
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "models_compared": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "median_gap": {
+            "description": "origin price / destination price - 1 on shared baskets; negative = lower in the origin",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "share_lower_in_origin": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "gap": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "strata": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "median_in_destination": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "make",
+                "model",
+                "name",
+                "gap",
+                "strata",
+                "median_in_destination",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "calculator_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "models_compared",
+          "median_gap",
+          "share_lower_in_origin",
+          "models",
+          "calculator_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Import route between two countries",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_recalls",
+      "title": "Car recalls",
+      "description": "Recalls EuroCarIndex has reported from Dutch recall data, newest first: what the recall says, the issue, the risk, the models named and the story URL. Filter by make and model. It does not tell whether one particular car is affected; owners check with a brand dealer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "recalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "make": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "issue": {
+                  "type": "string"
+                },
+                "risk": {
+                  "type": "string"
+                },
+                "published": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "summary",
+                "make",
+                "models",
+                "issue",
+                "risk",
+                "published",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "note": {
+            "type": "string"
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "recalls",
+          "total",
+          "note",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Car recalls",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_market_news",
+      "title": "Market news and analysis",
+      "description": "EuroCarIndex's dated news and analysis articles on the European used-car market (trends, recalls, guides), newest first, with their summaries and URLs. Use fetch with id news:<id> or recall:<id> for the full text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "trend",
+              "recall",
+              "guide"
+            ]
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "articles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "published": {
+                  "type": "string"
+                },
+                "updated": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "summary",
+                "category",
+                "published",
+                "updated",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "articles",
+          "total",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Market news and analysis",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search EuroCarIndex",
+      "description": "Search EuroCarIndex's pages: model price pages, country markets, import routes, guides and tax calculators, answers, news, recalls and generation pages. Returns ids for fetch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What to look for, e.g. \"BMW X5 prices Germany\", \"import car Spain to Portugal\", \"ISV\""
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search EuroCarIndex",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fetch",
+      "title": "Fetch a EuroCarIndex page",
+      "description": "The text of one page found with search (by its id), with its URL and date. Model pages carry their current published figures.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "An id returned by search, e.g. model:volkswagen/golf, guide:import-cost"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "data_date": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "urls_by_language": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "date",
+              "data_date",
+              "source",
+              "urls_by_language"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "text",
+          "url",
+          "metadata"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Fetch a EuroCarIndex page",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_dataset_info",
+      "title": "About the data",
+      "description": "What EuroCarIndex covers and how: data date, markets, number of cars, makes, models and published figures, the publishing thresholds, coverage by country and source type, the collection's size, licence and how to cite.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "description": "Language of the returned page URLs (default en)",
+            "type": "string",
+            "enum": [
+              "en",
+              "pt",
+              "es",
+              "nl",
+              "fr",
+              "de",
+              "it"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data_as_of": {
+            "type": "string"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "active_days": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "cars": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "makes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "models": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "figures_published": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "figures_suppressed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "cars",
+              "makes",
+              "models",
+              "figures_published",
+              "figures_suppressed"
+            ],
+            "additionalProperties": false
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "min_n": {
+                "type": "number"
+              },
+              "min_dealers": {
+                "type": "number"
+              },
+              "max_dealer_share": {
+                "type": "number"
+              },
+              "quantiles_min_n": {
+                "type": "number"
+              },
+              "deciles_min_n": {
+                "type": "number"
+              },
+              "seo_min_n": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "min_n",
+              "min_dealers",
+              "max_dealer_share",
+              "quantiles_min_n",
+              "deciles_min_n",
+              "seo_min_n"
+            ],
+            "additionalProperties": false
+          },
+          "publishing_rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string"
+                },
+                "cars": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "marketplace_share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "dealer_site_share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "country",
+                "cars",
+                "marketplace_share",
+                "dealer_site_share"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "collection": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation": {
+            "type": "string"
+          },
+          "methodology_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "privacy_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "terms_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_date": {
+            "type": "string",
+            "description": "Date of the data (YYYY-MM-DD)"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "EuroCarIndex page with these figures; cite it"
+          }
+        },
+        "required": [
+          "data_as_of",
+          "methodology_version",
+          "active_days",
+          "countries",
+          "counts",
+          "thresholds",
+          "publishing_rules",
+          "coverage",
+          "collection",
+          "license",
+          "citation",
+          "methodology_url",
+          "privacy_url",
+          "terms_url",
+          "data_date",
+          "source",
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "About the data",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.0.0"
+}

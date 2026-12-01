@@ -1,0 +1,11 @@
+{
+  "name": "eurocarindex-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remote MCP server: used-car asking prices, price history, depreciation and import costs across eight European markets.",
+  "homepage": "https://eurocarindex.com/en/ai-assistants/",
+  "repository": { "type": "git", "url": "https://github.com/devAnon89/eurocarindex-mcp" },
+  "author": "EuroCarIndex <hello@eurocarindex.com>",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-server", "remote-mcp", "used-cars", "car-prices", "europe", "automotive", "import-tax"]
+}
