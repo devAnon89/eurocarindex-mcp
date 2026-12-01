@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "eurocarindex": {
+      "type": "http",
+      "url": "https://eurocarindex.com/mcp"
+    }
+  }
+}
