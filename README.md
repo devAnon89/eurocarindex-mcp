@@ -33,14 +33,14 @@ publishes, with a link to the matching page in every answer.
 
 Clients that only speak stdio can use `npx -y mcp-remote https://eurocarindex.com/mcp`.
 
-## Tools (21, all read-only)
+## Tools (20, all read-only)
 
 | Area | Tools |
 |---|---|
 | Prices by model | `get_used_car_prices`, `get_price_breakdown`, `compare_countries`, `get_price_history`, `get_long_term_price_history`, `get_depreciation`, `get_generation_prices` |
 | Catalogue | `list_makes`, `list_models` |
 | Markets | `get_country_market`, `find_cars_by_budget`, `get_market_rankings`, `get_market_insights` |
-| Import | `estimate_import_cost`, `get_registration_tax_rules`, `get_import_route` |
+| Import | `estimate_import_cost`, `get_registration_tax_rules` |
 | Recalls and news | `get_recalls`, `get_market_news` |
 | Search | `search`, `fetch`, `get_dataset_info` |
 
@@ -68,6 +68,6 @@ Clients that only speak stdio can use `npx -y mcp-remote https://eurocarindex.co
 - Privacy: https://eurocarindex.com/en/legal/privacy/
 - Terms: https://eurocarindex.com/en/legal/terms/
 - Support: hello@eurocarindex.com · https://eurocarindex.com/en/legal/contact/
-- MCP Registry name: `com.eurocarindex/prices`
+- MCP Registry: `com.eurocarindex/prices` · Glama: https://glama.ai/mcp/connectors/com.eurocarindex/prices
 
 This repository holds documentation and the registry manifest only; the server is hosted by EuroCarIndex.

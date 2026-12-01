@@ -35,4 +35,4 @@ If the client supports only stdio servers, use the `mcp-remote` bridge instead:
 ```
 
 To check the connection, call `get_dataset_info` (no arguments). It returns the data date, the eight markets and the
-number of published figures. All 21 tools are read-only.
+number of published figures. All tools are read-only.

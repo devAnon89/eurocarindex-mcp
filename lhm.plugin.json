@@ -2877,22 +2877,20 @@
     {
       "name": "get_market_rankings",
       "title": "Market rankings",
-      "description": "The site's ranking tables: cheaper_abroad (models listed lower than in Portugal like for like, largest gap first), depreciation_slowest / depreciation_fastest (yearly value change from age 3 to 4), price_cuts (highest share of cars with a price cut, per market), cheapest_country (most listed models with a clear like-for-like cheapest country).",
+      "description": "The site's ranking tables: depreciation_slowest / depreciation_fastest (yearly value change from age 3 to 4), price_cuts (highest share of cars with a price cut, per market).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "ranking": {
             "type": "string",
             "enum": [
-              "cheaper_abroad",
               "depreciation_slowest",
               "depreciation_fastest",
-              "price_cuts",
-              "cheapest_country"
+              "price_cuts"
             ]
           },
           "country": {
-            "description": "price_cuts: market (default EU); cheapest_country / cheaper_abroad: keep rows where this country is the cheapest",
+            "description": "price_cuts: market (default EU)",
             "type": "string",
             "enum": [
               "AT",
@@ -3975,185 +3973,6 @@
       },
       "annotations": {
         "title": "Registration-tax rules of a country",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "get_import_route",
-      "title": "Import route between two countries",
-      "description": "For buying in one country and registering in another: the models compared like for like between the two markets, how much lower or higher each is listed in the origin country, the median gap, and links to the route page and the destination's calculator. Use estimate_import_cost for the taxes on one car.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "origin": {
-            "type": "string",
-            "enum": [
-              "AT",
-              "BE",
-              "DE",
-              "ES",
-              "FR",
-              "IT",
-              "NL",
-              "PT"
-            ],
-            "description": "Country where the car is bought"
-          },
-          "destination": {
-            "type": "string",
-            "enum": [
-              "AT",
-              "BE",
-              "DE",
-              "ES",
-              "FR",
-              "IT",
-              "NL",
-              "PT"
-            ],
-            "description": "ISO code of one of the eight markets: AT, BE, DE, ES, FR, IT, NL, PT"
-          },
-          "limit": {
-            "default": 20,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 60
-          },
-          "lang": {
-            "description": "Language of the returned page URLs (default en)",
-            "type": "string",
-            "enum": [
-              "en",
-              "pt",
-              "es",
-              "nl",
-              "fr",
-              "de",
-              "it"
-            ]
-          }
-        },
-        "required": [
-          "origin",
-          "destination"
-        ],
-        "$schema": "https://json-schema.org/draft/2020-12/schema"
-      },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "origin": {
-            "type": "string"
-          },
-          "destination": {
-            "type": "string"
-          },
-          "models_compared": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "median_gap": {
-            "description": "origin price / destination price - 1 on shared baskets; negative = lower in the origin",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "share_lower_in_origin": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "models": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "make": {
-                  "type": "string"
-                },
-                "model": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "gap": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "strata": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "median_in_destination": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "make",
-                "model",
-                "name",
-                "gap",
-                "strata",
-                "median_in_destination",
-                "url"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "calculator_url": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "data_date": {
-            "type": "string",
-            "description": "Date of the data (YYYY-MM-DD)"
-          },
-          "source": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "description": "EuroCarIndex page with these figures; cite it"
-          }
-        },
-        "required": [
-          "origin",
-          "destination",
-          "models_compared",
-          "median_gap",
-          "share_lower_in_origin",
-          "models",
-          "calculator_url",
-          "data_date",
-          "source",
-          "url"
-        ],
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false
-      },
-      "annotations": {
-        "title": "Import route between two countries",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
