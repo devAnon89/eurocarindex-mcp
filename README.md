@@ -67,7 +67,7 @@ Clients that only speak stdio can use `npx -y mcp-remote https://eurocarindex.co
 - Documentation: https://eurocarindex.com/en/ai-assistants/
 - Privacy: https://eurocarindex.com/en/legal/privacy/
 - Terms: https://eurocarindex.com/en/legal/terms/
-- Support: hello@eurocarindex.com · https://eurocarindex.com/en/legal/contact/
+- Support: info@eurocarindex.com · https://eurocarindex.com/en/legal/contact/
 - MCP Registry: `com.eurocarindex/prices` · Glama: https://glama.ai/mcp/connectors/com.eurocarindex/prices
 
 This repository holds documentation and the registry manifest only; the server is hosted by EuroCarIndex.
